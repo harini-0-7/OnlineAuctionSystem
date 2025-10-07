@@ -1,0 +1,248 @@
+import java.util.*;
+
+class AuctionItem {
+    private String itemId;
+    private String itemName;
+    private String itemDescription;
+    private double startingPrice;
+    private Seller seller;
+
+    public AuctionItem(String itemId, String itemName, String itemDescription, double startingPrice, Seller seller) {
+        this.itemId = itemId;
+        this.itemName = itemName;
+        this.itemDescription = itemDescription;
+        this.startingPrice = startingPrice;
+        this.seller = seller;
+    }
+
+    public String getItemId() {
+        return itemId;
+    }
+
+    public String getItemName() {
+        return itemName;
+    }
+
+    public double getStartingPrice() {
+        return startingPrice;
+    }
+
+    public Seller getSeller() {
+        return seller;
+    }
+
+    @Override
+    public String toString() {
+        return "Item: " + itemName + " | Starting Price: $" + startingPrice;
+    }
+}
+
+class Seller {
+    private String sellerId;
+    private String name;
+    private String contact;
+
+    public Seller(String sellerId, String name, String contact) {
+        this.sellerId = sellerId;
+        this.name = name;
+        this.contact = contact;
+    }
+
+    public String getSellerId() {
+        return sellerId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    @Override
+    public String toString() {
+        return name + " | Contact: " + contact;
+    }
+}
+
+class Bidder {
+    private String bidderId;
+    private String name;
+    private String contact;
+
+    public Bidder(String bidderId, String name, String contact) {
+        this.bidderId = bidderId;
+        this.name = name;
+        this.contact = contact;
+    }
+
+    public String getBidderId() {
+        return bidderId;
+    }
+
+    @Override
+    public String toString() {
+        return name + " | Contact: " + contact;
+    }
+}
+
+class Bid {
+    private double amount;
+    private Date timestamp;
+    private Auction auction;
+    private Bidder bidder;
+
+    public Bid(double amount, Auction auction, Bidder bidder) {
+        this.amount = amount;
+        this.timestamp = new Date();
+        this.auction = auction;
+        this.bidder = bidder;
+    }
+
+    public double getAmount() {
+        return amount;
+    }
+
+    public Bidder getBidder() {
+        return bidder;
+    }
+
+    @Override
+    public String toString() {
+        return "Bidder: " + bidder.getName() + " | Amount: $" + amount;
+    }
+}
+
+class Auction {
+    private String auctionId;
+    private Date startTime;
+    private Date endTime;
+    private List<Bid> bids = new ArrayList<>();
+    private AuctionItem auctionItem;
+    private double highestBid = 0.0;
+
+    public Auction(String auctionId, Date startTime, Date endTime, AuctionItem auctionItem) {
+        this.auctionId = auctionId;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.auctionItem = auctionItem;
+    }
+
+    public void placeBid(Bid bid) {
+        if (bid.getAmount() > highestBid) {
+            highestBid = bid.getAmount();
+            bids.add(bid);
+            System.out.println("Bid placed successfully! Current highest bid: $" + highestBid);
+        } else {
+            System.out.println("Bid must exceed the current highest bid of $" + highestBid);
+        }
+    }
+
+    public String closeAuction() {
+        Bid winnerBid = null;
+        for (Bid bid : bids) {
+            if (bid.getAmount() == highestBid) {
+                winnerBid = bid;
+                break;
+            }
+        }
+
+        return "Auction Closed! Winner: " + winnerBid.getBidder().toString() + " | Final Price: $" + highestBid;
+    }
+
+    public Date getStartTime() {
+        return startTime;
+    }
+
+    public Date getEndTime() {
+        return endTime;
+    }
+
+    public AuctionItem getAuctionItem() {
+        return auctionItem;
+    }
+
+    @Override
+    public String toString() {
+        return "Auction ID: " + auctionId + " | Item: " + auctionItem.getItemName() + " | Ends at: " + endTime;
+    }
+}
+
+class Winner {
+    private String winnerId;
+    private double finalAmount;
+
+    public Winner(String winnerId, double finalAmount) {
+        this.winnerId = winnerId;
+        this.finalAmount = finalAmount;
+    }
+
+    @Override
+    public String toString() {
+        return "Winner: " + winnerId + " | Amount Paid: $" + finalAmount;
+    }
+}
+
+class Settlement {
+    private Winner winner;
+    private boolean transferStatus;
+
+    public Settlement(Winner winner, boolean transferStatus) {
+        this.winner = winner;
+        this.transferStatus = transferStatus;
+    }
+
+    public String finalizeSettlement() {
+        return "Settlement complete: " + winner.toString() + " | Item Transfer Status: " + (transferStatus ? "Completed" : "Pending");
+    }
+}
+
+public class OnlineAuctionSystem {
+    private static List<Auction> auctions = new ArrayList<>();
+    private static List<Seller> sellers = new ArrayList<>();
+    private static List<Bidder> bidders = new ArrayList<>();
+
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        while (true) {
+            System.out.println("Menu:");
+            System.out.println("1. Add Seller");
+            System.out.println("2. Add Item");
+            System.out.println("3. Create Auction");
+            System.out.println("4. Register Bidder");
+            System.out.println("5. Place Bid");
+            System.out.println("6. Close Auction");
+            System.out.println("7. Settle Payment");
+            System.out.println("8. Display Auctions");
+            System.out.println("9. Exit");
+
+            int choice = scanner.nextInt();
+            scanner.nextLine(); // Consume newline
+            switch (choice) {
+                case 1:
+                    addSeller(scanner);
+                    break;
+                case 2:
+                    addItem(scanner);
+                    break;
+                case 3:
+                    createAuction(scanner);
+                    break;
+                case 4:
+                    registerBidder(scanner);
+                    break;
+                case 5:
+                    placeBid(scanner);
+                    break;
+                case 6:
+                    closeAuction(scanner);
+                    break;
+                case 7:
+                    settlePayment(scanner);
+                    break;
+                case 8:
+                    displayAuctions();
+                    break;
+                case 9:
+                    System.out.println("Exiting...");
+                    scanner.close();
+                    return;
+                default:
+                    System.out.println("Invalid choice
